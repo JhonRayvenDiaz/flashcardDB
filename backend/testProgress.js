@@ -1,3 +1,4 @@
+import './tests/setupEnv.js'; // forces the flashlearn_test database
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import connectDB from './config/db.js';

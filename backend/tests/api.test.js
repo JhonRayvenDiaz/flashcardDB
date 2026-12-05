@@ -1,4 +1,6 @@
+import './setupEnv.js';
 import 'dotenv/config';
+import { once } from 'node:events';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
@@ -7,8 +9,12 @@ import Deck from '../models/Deck.js';
 import Flashcard from '../models/Flashcard.js';
 import StudyProgress from '../models/StudyProgress.js';
 import QuizAttempt from '../models/QuizAttempt.js';
+import app from '../app.js';
+import connectDB from '../config/db.js';
 
-const BASE = `http://localhost:${process.env.PORT || 5000}/api`;
+// The API is started inside this test file on a free port, connected to flashlearn_test.
+let BASE = '';
+let server;
 const stamp = Date.now();
 const emailA = `autotest-${stamp}-a@example.com`;
 const emailB = `autotest-${stamp}-b@example.com`;
@@ -39,6 +45,12 @@ const s = {};
 
 // Removes every record created by this test run
 after(async () => {
+  // Safety: only ever clean up inside the test database
+  if (mongoose.connection.name !== 'flashlearn_test') {
+    console.error('Skipping cleanup: not connected to flashlearn_test.');
+    if (server) await new Promise((resolve) => server.close(resolve));
+    return;
+  }
   const users = await User.find({ email: /^autotest-/ }).select('_id');
   const ids = users.map((u) => u._id);
   const decks = await Deck.find({ userId: { $in: ids } }).select('_id');
@@ -48,12 +60,17 @@ after(async () => {
   await Flashcard.deleteMany({ deckId: { $in: deckIds } });
   await Deck.deleteMany({ userId: { $in: ids } });
   await User.deleteMany({ _id: { $in: ids } });
+  if (server) await new Promise((resolve) => server.close(resolve));
   await mongoose.disconnect();
-  console.log('\nTest data cleaned up.');
+  console.log('\nTest data cleaned up (database: flashlearn_test).');
 });
 
-test('connects to the database and the server is running', async () => {
-  await mongoose.connect(process.env.MONGO_URI);
+test('connects ONLY to the test database and the API is running', async () => {
+  await connectDB();
+  assert.equal(mongoose.connection.name, 'flashlearn_test', 'tests must never use the real flashlearn database');
+  server = app.listen(0);
+  await once(server, 'listening');
+  BASE = `http://127.0.0.1:${server.address().port}/api`;
   const res = await call('GET', '/health');
   assert.equal(res.status, 200);
 });
