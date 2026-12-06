@@ -78,10 +78,10 @@ export default function Statistics() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Donut chart */}
         <section className="card p-5">
-          <h2 className="mb-2 text-lg font-semibold text-slate-800">Card status</h2>
+          <h2 className="mb-2 text-lg font-semibold ui-text-ink">Card status</h2>
           {data.totalCards === 0 ? (
             <EmptyState title="No flashcards yet" message="Add flashcards to see your progress.">
-              <Link to="/decks" className="btn-primary">Go to My Decks</Link>
+              <Link to="/decks" className="button button-primary">Go to My Decks</Link>
             </EmptyState>
           ) : (
             <>
@@ -122,7 +122,7 @@ export default function Statistics() {
 
         {/* Bar chart */}
         <section className="card p-5">
-          <h2 className="mb-2 text-lg font-semibold text-slate-800">Last 14 days</h2>
+          <h2 className="mb-2 text-lg font-semibold ui-text-ink">Last 14 days</h2>
           {!hasActivity ? (
             <EmptyState
               title="No study activity yet"
@@ -148,10 +148,10 @@ export default function Statistics() {
 
       {/* Progress per deck */}
       <section className="card p-5">
-        <h2 className="mb-4 text-lg font-semibold text-slate-800">Progress per deck</h2>
+        <h2 className="mb-4 text-lg font-semibold ui-text-ink">Progress per deck</h2>
         {data.perDeck.length === 0 ? (
           <EmptyState title="No decks yet" message="Create a deck to track your progress.">
-            <Link to="/decks" className="btn-primary">Go to My Decks</Link>
+            <Link to="/decks" className="button button-primary">Go to My Decks</Link>
           </EmptyState>
         ) : (
           <ul className="space-y-5">
@@ -165,22 +165,22 @@ export default function Statistics() {
                     <div className="min-w-0">
                       <Link
                         to={`/decks/${deck._id}`}
-                        className="block truncate font-medium text-slate-800 hover:text-indigo-600"
+                        className="block truncate font-medium ui-text-ink hover:text-indigo-600"
                       >
                         {deck.title}
                       </Link>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs ui-text-muted">
                         {deck.category} · {deck.studied} of {deck.cardCount}{' '}
                         {deck.cardCount === 1 ? 'card' : 'cards'} studied
                       </p>
                     </div>
                     <span className="text-sm font-semibold text-green-600">{percentKnown}% known</span>
                   </div>
-                  <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-2 flex h-2.5 overflow-hidden rounded-full ui-bg-track">
                     <div className="bg-green-500" style={{ width: `${width(deck.known)}%` }} />
                     <div className="bg-amber-400" style={{ width: `${width(deck.needsReview)}%` }} />
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs ui-text-muted">
                     {deck.known} known · {deck.needsReview} need review ·{' '}
                     {Math.max(deck.cardCount - deck.studied, 0)} not studied
                   </p>

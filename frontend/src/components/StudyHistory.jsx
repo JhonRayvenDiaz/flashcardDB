@@ -41,7 +41,7 @@ export default function StudyHistory() {
 
   return (
     <section className="card p-5">
-      <h2 className="mb-4 text-lg font-semibold text-slate-800">Study history</h2>
+      <h2 className="mb-4 text-lg font-semibold ui-text-ink">Study history</h2>
       <ErrorMessage message={error} />
 
       {items.length === 0 && loading ? (
@@ -53,14 +53,14 @@ export default function StudyHistory() {
         />
       ) : (
         <>
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y ui-divide">
             {items.map((item) => (
               <li key={item._id} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="line-clamp-2 break-words text-sm font-medium text-slate-800">
+                  <p className="line-clamp-2 break-words text-sm font-medium ui-text-ink">
                     {item.question}
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-slate-500">
+                  <p className="mt-0.5 truncate text-xs ui-text-muted">
                     {item.deckTitle} · {formatDateTime(item.studiedAt)}
                   </p>
                 </div>
@@ -80,7 +80,7 @@ export default function StudyHistory() {
           {hasMore && (
             <div className="mt-4 flex justify-center">
               <button
-                className="btn-secondary"
+                className="button button-secondary"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={loading}
               >

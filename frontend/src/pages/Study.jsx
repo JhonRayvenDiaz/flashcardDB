@@ -138,7 +138,7 @@ export default function Study() {
     return (
       <div className="space-y-4">
         <ErrorMessage message={loadError} />
-        <Link to="/decks" className="btn-secondary">
+        <Link to="/decks" className="button button-secondary">
           <ArrowLeft size={16} /> Back to My Decks
         </Link>
       </div>
@@ -148,7 +148,7 @@ export default function Study() {
   const backLink = (
     <Link
       to={`/decks/${deckId}`}
-      className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-indigo-600"
+      className="inline-flex items-center gap-1 text-sm font-medium ui-text-muted hover:text-indigo-600"
     >
       <ArrowLeft size={16} /> Back to deck
     </Link>
@@ -164,7 +164,7 @@ export default function Study() {
             title="This deck has no flashcards"
             message="Add some flashcards before you start studying."
           >
-            <Link to={`/decks/${deckId}`} className="btn-primary">Add flashcards</Link>
+            <Link to={`/decks/${deckId}`} className="button button-primary">Add flashcards</Link>
           </EmptyState>
         </div>
       </div>
@@ -195,9 +195,9 @@ export default function Study() {
       <div className="mx-auto max-w-2xl space-y-6">
         {backLink}
         <div>
-          <p className="text-sm font-medium text-indigo-600">{deck.category}</p>
-          <h1 className="text-2xl font-bold text-slate-800 sm:text-3xl">{deck.title}</h1>
-          <p className="mt-1 text-slate-500">What would you like to study?</p>
+          <p className="text-sm font-medium ui-text-brand">{deck.category}</p>
+          <h1 className="text-2xl font-bold ui-text-ink sm:text-3xl">{deck.title}</h1>
+          <p className="mt-1 ui-text-muted">What would you like to study?</p>
         </div>
 
         <div className="space-y-3">
@@ -209,10 +209,10 @@ export default function Study() {
               className="card flex w-full items-center justify-between gap-4 p-5 text-left transition hover:border-indigo-300 hover:shadow disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-200 disabled:hover:shadow-sm"
             >
               <div>
-                <p className="font-semibold text-slate-800">{opt.label}</p>
-                <p className="text-sm text-slate-500">{opt.desc}</p>
+                <p className="font-semibold ui-text-ink">{opt.label}</p>
+                <p className="text-sm ui-text-muted">{opt.desc}</p>
               </div>
-              <span className="shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700">
+              <span className="shrink-0 rounded-full ui-bg-brand-pale px-3 py-1 text-sm font-semibold ui-text-brand">
                 {opt.list.length} {opt.list.length === 1 ? 'card' : 'cards'}
               </span>
             </button>
@@ -235,8 +235,8 @@ export default function Study() {
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-600">
             <Flag size={28} />
           </div>
-          <h1 className="text-2xl font-bold text-slate-800 sm:text-3xl">Session complete!</h1>
-          <p className="mt-1 text-slate-500">
+          <h1 className="text-2xl font-bold ui-text-ink sm:text-3xl">Session complete!</h1>
+          <p className="mt-1 ui-text-muted">
             You knew {percent}% of the {queue.length} {queue.length === 1 ? 'card' : 'cards'} in this session.
           </p>
         </div>
@@ -250,19 +250,19 @@ export default function Study() {
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
           {review > 0 && (
             <button
-              className="btn-primary"
+              className="button button-primary"
               onClick={() => startSession(queue.filter((c) => results[c._id] === 'needs_review'))}
             >
               <RotateCcw size={16} /> Review missed cards ({review})
             </button>
           )}
-          <button className="btn-secondary" onClick={() => startSession(queue)}>
+          <button className="button button-secondary" onClick={() => startSession(queue)}>
             Study these again
           </button>
-          <button className="btn-secondary" onClick={() => setPhase('start')}>
+          <button className="button button-secondary" onClick={() => setPhase('start')}>
             Choose another set
           </button>
-          <Link to={`/decks/${deckId}`} className="btn-secondary">
+          <Link to={`/decks/${deckId}`} className="button button-secondary">
             Back to deck
           </Link>
         </div>
@@ -280,14 +280,14 @@ export default function Study() {
     <div className="mx-auto max-w-2xl space-y-5">
       <div className="flex items-center justify-between gap-3">
         {backLink}
-        <button className="btn-secondary" onClick={handleShuffle} disabled={queue.length < 2}>
+        <button className="button button-secondary" onClick={handleShuffle} disabled={queue.length < 2}>
           <Shuffle size={16} /> Shuffle
         </button>
       </div>
 
       <div>
-        <h1 className="truncate text-lg font-bold text-slate-800 sm:text-xl">{deck.title}</h1>
-        <div className="mt-3 flex items-center justify-between text-sm text-slate-500">
+        <h1 className="truncate text-lg font-bold ui-text-ink sm:text-xl">{deck.title}</h1>
+        <div className="mt-3 flex items-center justify-between text-sm ui-text-muted">
           <span>
             Card {index + 1} of {queue.length}
           </span>
@@ -296,14 +296,14 @@ export default function Study() {
           </span>
         </div>
         <div
-          className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-200"
+          className="mt-1 h-2.5 overflow-hidden rounded-full ui-bg-track"
           role="progressbar"
           aria-valuenow={Math.round(progress)}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <div
-            className="h-full bg-indigo-500 transition-all duration-300"
+            className="h-full ui-bg-brand transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -311,7 +311,7 @@ export default function Study() {
 
       <StudyCard card={card} flipped={flipped} onFlip={flip} marked={results[card._id]} />
 
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-xs ui-text-subtle">
         Click the card or press Space to flip. Use the arrow keys to move.
       </p>
 
@@ -335,22 +335,22 @@ export default function Study() {
         </button>
       </div>
       {!flipped && (
-        <p className="-mt-2 text-center text-xs text-slate-400">
+        <p className="-mt-2 text-center text-xs ui-text-subtle">
           Flip the card to see the answer, then mark how you did.
         </p>
       )}
 
       {/* Previous / Next */}
       <div className="flex items-center justify-between">
-        <button className="btn-secondary" onClick={prev} disabled={index === 0}>
+        <button className="button button-secondary" onClick={prev} disabled={index === 0}>
           <ChevronLeft size={18} /> Previous
         </button>
         {isLast ? (
-          <button className="btn-secondary" onClick={() => setPhase('done')}>
+          <button className="button button-secondary" onClick={() => setPhase('done')}>
             Finish <Flag size={16} />
           </button>
         ) : (
-          <button className="btn-secondary" onClick={next}>
+          <button className="button button-secondary" onClick={next}>
             Next <ChevronRight size={18} />
           </button>
         )}

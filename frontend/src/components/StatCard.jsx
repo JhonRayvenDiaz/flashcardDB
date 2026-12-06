@@ -1,6 +1,6 @@
 export default function StatCard({ label, value, icon: Icon, color = 'indigo' }) {
   const colors = {
-    indigo: 'bg-indigo-50 text-indigo-600',
+    indigo: 'ui-bg-brand-pale ui-text-brand',
     sky: 'bg-sky-50 text-sky-600',
     amber: 'bg-amber-50 text-amber-600',
     green: 'bg-green-50 text-green-600',
@@ -11,8 +11,8 @@ export default function StatCard({ label, value, icon: Icon, color = 'indigo' })
         <Icon size={24} />
       </div>
       <div>
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="text-2xl font-bold text-slate-800">{value}</p>
+        <p className="text-sm ui-text-muted">{label}</p>
+        <p className="text-2xl font-bold ui-text-ink">{value}</p>
       </div>
     </div>
   );

@@ -16,11 +16,11 @@ export default class ErrorBoundary extends Component {
 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-        <h1 className="text-2xl font-bold text-slate-800">Something went wrong</h1>
-        <p className="mt-1 max-w-md text-slate-500">
+        <h1 className="text-2xl font-bold ui-text-ink">Something went wrong</h1>
+        <p className="mt-1 max-w-md ui-text-muted">
           An unexpected error happened. Reloading the page usually fixes it.
         </p>
-        <button className="btn-primary mt-6" onClick={() => window.location.assign('/dashboard')}>
+        <button className="button button-primary mt-6" onClick={() => window.location.assign('/dashboard')}>
           Reload the app
         </button>
       </div>

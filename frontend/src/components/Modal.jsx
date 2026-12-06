@@ -18,7 +18,7 @@ export default function Modal({ title, onClose, children }) {
 
   return (
     <div
-      className="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4"
+      className="modal-overlay fixed inset-0 z-50 flex items-center justify-center ui-bg-ink/50 p-3 sm:p-4"
       onMouseDown={onClose}
     >
       <div
@@ -28,8 +28,8 @@ export default function Modal({ title, onClose, children }) {
         aria-modal="true"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="min-w-0 break-words text-lg font-semibold text-slate-800 sm:text-xl">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="modal-close shrink-0 text-slate-400 hover:text-slate-700">
+          <h2 className="min-w-0 break-words text-lg font-semibold ui-text-ink sm:text-xl">{title}</h2>
+          <button onClick={onClose} aria-label="Close" className="modal-close shrink-0 ui-text-subtle hover:text-slate-700">
             <X size={22} />
           </button>
         </div>
