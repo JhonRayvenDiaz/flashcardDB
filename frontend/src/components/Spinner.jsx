@@ -1,7 +1,7 @@
 export default function Spinner({ fullScreen = false }) {
   const spinner = (
     <div
-      className="h-9 w-9 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600"
+      className="h-9 w-9 animate-spin rounded-full border-4 ui-border-brand border-t-indigo-600"
       role="status"
       aria-label="Loading"
     />

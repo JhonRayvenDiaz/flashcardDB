@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Palette, BellRing, Clock3, ShieldCheck, Check, Sun, Moon, Monitor, Save } from 'lucide-react';
+import { Palette, ShieldCheck, Check, Sun, Moon, Monitor, Save } from 'lucide-react';
+import { applyTheme } from '../theme.js';
 
 const STORAGE_KEY = 'flashlearn_preferences';
 const defaults = {
@@ -11,12 +12,6 @@ const defaults = {
   reminderTime: '18:00',
   reviewDue: true,
 };
-
-function SettingToggle({ label, description, checked, onChange }) {
-  return (
-    <div className="setting-row"><div><strong>{label}</strong><span>{description}</span></div><button type="button" role="switch" aria-checked={checked} className={`toggle-switch${checked ? ' on' : ''}`} onClick={() => onChange(!checked)}><i /></button></div>
-  );
-}
 
 export default function Settings() {
   const [preferences, setPreferences] = useState(defaults);
@@ -36,7 +31,16 @@ export default function Settings() {
   const update = (key, value) => {
     setPreferences((current) => ({ ...current, [key]: value }));
     setSaved(false);
-    if (key === 'theme') document.documentElement.dataset.theme = value;
+    if (key === 'theme') {
+      applyTheme(value);
+      // Save the theme right away, so it is still applied after a refresh (no need to press Save)
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...stored, theme: value }));
+      } catch {
+        // Storage is unavailable: the theme still applies for this visit
+      }
+    }
   };
 
   const save = (event) => {
@@ -59,19 +63,11 @@ export default function Settings() {
             <div className="device-theme-note"><Monitor size={17} /><span>Theme preference is saved in this browser.</span></div>
           </section>
 
-          <section className="panel settings-panel"><div className="settings-panel-title"><span className="settings-title-icon"><BellRing size={18} /></span><div><h2>Notifications</h2><p>Choose which learning updates you want to see.</p></div></div>
-            <SettingToggle label="Email notifications" description="Learning updates in your inbox." checked={preferences.emailUpdates} onChange={(value) => update('emailUpdates', value)} />
-            <SettingToggle label="Browser notifications" description="Alerts while FlashLearn is open (permission is not requested yet)." checked={preferences.browserAlerts} onChange={(value) => update('browserAlerts', value)} />
-            <SettingToggle label="Weekly progress summary" description="A reminder to review your learning progress." checked={preferences.weeklySummary} onChange={(value) => update('weeklySummary', value)} />
-          </section>
+          <section className="panel settings-panel"><div className="settings-panel-title"><span className="settings-title-icon"><Palette size={18} /></span><div><h2>More settings</h2><p>Notifications and study reminders are coming in a later update.</p></div></div></section>
         </div>
 
         <div className="settings-column">
-          <section className="panel settings-panel"><div className="settings-panel-title"><span className="settings-title-icon"><Clock3 size={18} /></span><div><h2>Study reminders</h2><p>Set a time that suits your routine.</p></div></div>
-            <SettingToggle label="Daily study reminder preference" description="Show your preferred daily reminder setting." checked={preferences.dailyReminder} onChange={(value) => update('dailyReminder', value)} />
-            <div className="reminder-time-field"><label htmlFor="reminderTime">Preferred reminder time</label><input id="reminderTime" type="time" value={preferences.reminderTime} onChange={(event) => update('reminderTime', event.target.value)} disabled={!preferences.dailyReminder} /><small>This stores your preferred time; automatic background notifications are not enabled.</small></div>
-            <SettingToggle label="Review due cards" description="Keep cards marked Need to Review visible in your study suggestions." checked={preferences.reviewDue} onChange={(value) => update('reviewDue', value)} />
-          </section>
+          
           <section className="panel settings-panel account-settings-panel"><div className="settings-panel-title"><span className="settings-title-icon"><ShieldCheck size={18} /></span><div><h2>Account and privacy</h2><p>Your FlashLearn account is protected by authentication.</p></div></div><div className="account-setting-row"><span>Account data</span><strong>Managed by your FlashLearn account</strong></div><div className="account-setting-row"><span>Preference storage</span><strong>This browser</strong></div><p className="settings-note">Study progress, decks, flashcards, and quiz results are stored through the application backend. Appearance and notification preferences are saved locally in this browser. Notification switches are preferences only; email and browser push delivery are not configured yet.</p></section>
         </div>
       </form>

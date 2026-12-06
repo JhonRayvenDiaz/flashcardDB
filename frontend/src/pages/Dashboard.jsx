@@ -5,9 +5,10 @@ import {
   ArrowUpRight, ArrowRight, Sparkles, Target, Clock3,
 } from 'lucide-react';
 import {
-  ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip,
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
   PieChart, Pie, Cell,
 } from 'recharts';
+import { tooltipProps, useChartColors } from '../theme.js';
 import api, { getErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Spinner from '../components/Spinner';
@@ -22,6 +23,7 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const colors = useChartColors();
 
   useEffect(() => {
     let active = true;
@@ -44,10 +46,10 @@ export default function Dashboard() {
   })), [stats]);
 
   const progressSlices = useMemo(() => stats ? [
-    { name: 'Known', value: stats.known, color: '#7c5cfc' },
-    { name: 'Need review', value: stats.needsReview, color: '#f4b95c' },
-    { name: 'Not studied', value: stats.notStudied, color: '#ebe8f5' },
-  ].filter((item) => item.value > 0) : [], [stats]);
+    { name: 'Known', value: stats.known, color: colors.brand },
+    { name: 'Need review', value: stats.needsReview, color: colors.review },
+    { name: 'Not studied', value: stats.notStudied, color: colors.notStudied },
+  ].filter((item) => item.value > 0) : [], [stats, colors]);
 
   const reviewDecks = useMemo(() => (stats?.perDeck || [])
     .filter((deck) => deck.needsReview > 0)
@@ -80,29 +82,29 @@ export default function Dashboard() {
         <article className="stat-tile">
           <div className="stat-icon lavender"><Layers3 size={20} /></div>
           <div><span>Total decks</span><strong>{dashboard.totalDecks}</strong><small>Learning collections</small></div>
-          <ArrowUpRight className="stat-corner" size={17} />
+          
         </article>
         <article className="stat-tile">
           <div className="stat-icon blue"><BookOpen size={20} /></div>
           <div><span>Total flashcards</span><strong>{dashboard.totalCards}</strong><small>Questions to practice</small></div>
-          <ArrowUpRight className="stat-corner" size={17} />
+          
         </article>
         <article className="stat-tile">
           <div className="stat-icon green"><CheckCircle2 size={20} /></div>
           <div><span>Cards mastered</span><strong>{dashboard.known}</strong><small>Latest result: Know It</small></div>
-          <ArrowUpRight className="stat-corner" size={17} />
+          
         </article>
         <article className="stat-tile">
           <div className="stat-icon amber"><RotateCcw size={20} /></div>
           <div><span>Need to review</span><strong>{dashboard.needsReview}</strong><small>Cards to revisit</small></div>
-          <ArrowUpRight className="stat-corner" size={17} />
+          
         </article>
       </div>
 
       <div className="dashboard-grid dashboard-grid-top">
         <section className="panel activity-panel">
           <div className="panel-heading">
-            <div><h2>Weekly study activity</h2><p>Your study actions over the last 7 days</p></div>
+            <div><h2>Study actions</h2><p>Cards studied and marked known over the last 7 days</p></div>
             <span className="panel-pill"><Clock3 size={13} /> Last 7 days</span>
           </div>
           {activity.every((item) => item.studied === 0) ? (
@@ -110,14 +112,14 @@ export default function Dashboard() {
           ) : (
             <div className="activity-chart">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={activity} margin={{ top: 12, right: 12, left: -22, bottom: 0 }}>
-                  <defs><linearGradient id="activityFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8a70ff" stopOpacity={0.23} /><stop offset="100%" stopColor="#8a70ff" stopOpacity={0.01} /></linearGradient></defs>
-                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#9294a6', fontSize: 12 }} dy={9} />
-                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: '#a2a4b2', fontSize: 11 }} />
-                  <Tooltip contentStyle={{ border: '1px solid #eceaf4', borderRadius: 12, boxShadow: '0 12px 30px rgba(40,30,80,.08)' }} />
-                  <Area type="monotone" dataKey="studied" name="Study actions" stroke="#7c5cfc" strokeWidth={2.5} fill="url(#activityFill)" activeDot={{ r: 5, fill: '#7c5cfc' }} />
-                  <Area type="monotone" dataKey="known" name="Marked known" stroke="#55b99b" strokeWidth={1.8} fill="transparent" activeDot={{ r: 4 }} />
-                </AreaChart>
+                <BarChart data={activity} margin={{ top: 12, right: 12, left: -22, bottom: 0 }} barGap={4}>
+                  <CartesianGrid vertical={false} stroke={colors.grid} />
+                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: colors.axis, fontSize: 12 }} dy={9} />
+                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: colors.axisSoft, fontSize: 12 }} />
+                  <Tooltip {...tooltipProps(colors)} cursor={{ fill: colors.track }} />
+                  <Bar dataKey="studied" name="Study actions" fill={colors.brand} radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="known" name="Marked known" fill={colors.known} radius={[6, 6, 0, 0]} maxBarSize={28} />
+                </BarChart>
               </ResponsiveContainer>
             </div>
           )}
@@ -129,8 +131,8 @@ export default function Dashboard() {
             <div className="donut-wrap">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={progressSlices.length ? progressSlices : [{ name: 'No cards', value: 1, color: '#ebe8f5' }]} dataKey="value" nameKey="name" innerRadius={51} outerRadius={67} paddingAngle={2} stroke="none">
-                    {(progressSlices.length ? progressSlices : [{ name: 'No cards', color: '#ebe8f5' }]).map((slice, index) => <Cell key={`${slice.name}-${index}`} fill={slice.color} />)}
+                  <Pie data={progressSlices.length ? progressSlices : [{ name: 'No cards', value: 1, color: colors.notStudied }]} dataKey="value" nameKey="name" innerRadius={51} outerRadius={67} paddingAngle={2} stroke="none">
+                    {(progressSlices.length ? progressSlices : [{ name: 'No cards', color: colors.notStudied }]).map((slice, index) => <Cell key={`${slice.name}-${index}`} fill={slice.color} />)}
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>

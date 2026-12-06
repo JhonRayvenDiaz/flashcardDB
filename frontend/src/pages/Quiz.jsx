@@ -30,6 +30,7 @@ export default function Quiz() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
   const [reviewLoading, setReviewLoading] = useState(false);
+  const [activeQuiz, setActiveQuiz] = useState(null);
 
   const selectedDeck = decks.find((deck) => deck._id === deckId);
   const selectedDeckId = selectedDeck?._id;
@@ -40,6 +41,16 @@ export default function Quiz() {
     const max = Math.min(currentDifficultyStats.count, 30);
     return Array.from({ length: max }, (_, index) => index + 1);
   }, [currentDifficultyStats.count]);
+
+  // The user's unfinished quiz, if any (GET /api/quizzes/active). A failure just hides the banner.
+  const loadActiveQuiz = useCallback(async () => {
+    try {
+      const response = await api.get('/quizzes/active');
+      setActiveQuiz(response.data);
+    } catch {
+      setActiveQuiz(null);
+    }
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -52,12 +63,13 @@ export default function Quiz() {
       setDecks(deckResponse.data);
       setHistory(historyResponse.data);
       setDeckId((current) => current || deckResponse.data[0]?._id || '');
+      loadActiveQuiz();
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [loadActiveQuiz]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -163,6 +175,7 @@ export default function Quiz() {
       const response = await api.post(`/quizzes/${attemptId}/complete`);
       setResult(response.data);
       setPhase('results');
+      setActiveQuiz(null);
       const historyResponse = await api.get('/quizzes/history');
       setHistory(historyResponse.data);
     } catch (err) {
@@ -172,8 +185,54 @@ export default function Quiz() {
     }
   };
 
+  const resumeQuiz = async () => {
+    if (!activeQuiz) return;
+    setError('');
+    if (activeQuiz.nextQuestionIndex === null) {
+      // Every question was already answered, so only the final score is missing
+      setSubmitting(true);
+      try {
+        const response = await api.post(`/quizzes/${activeQuiz.attemptId}/complete`);
+        setAttemptId(activeQuiz.attemptId);
+        setDeckTitle(activeQuiz.deck.title);
+        setResult(response.data);
+        setPhase('results');
+        setActiveQuiz(null);
+        const historyResponse = await api.get('/quizzes/history');
+        setHistory(historyResponse.data);
+      } catch (err) {
+        setError(getErrorMessage(err));
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+    setAttemptId(activeQuiz.attemptId);
+    setDifficulty(activeQuiz.difficulty || 'medium');
+    setQuizType(activeQuiz.quizType);
+    setDeckTitle(activeQuiz.deck.title);
+    setQuestions(activeQuiz.questions);
+    setQuestionIndex(activeQuiz.nextQuestionIndex);
+    setAnswer('');
+    setFeedback(null);
+    setResult(null);
+    setPhase('question');
+  };
+
+  const discardQuiz = async () => {
+    if (!activeQuiz) return;
+    setError('');
+    try {
+      await api.delete(`/quizzes/${activeQuiz.attemptId}`);
+      setActiveQuiz(null);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  };
+
   const restartSetup = () => {
     setPhase('setup');
+    loadActiveQuiz();
     setAttemptId('');
     setQuestions([]);
     setQuestionIndex(0);
@@ -303,6 +362,18 @@ export default function Quiz() {
         <div className="heading-art-icon"><ClipboardList size={24} /></div>
       </section>
       <ErrorMessage message={error} />
+      {activeQuiz && (
+        <section className="panel quiz-resume-panel">
+          <div>
+            <strong>You have an unfinished quiz</strong>
+            <p>{activeQuiz.deck.title} · {activeQuiz.answeredCount} of {activeQuiz.totalQuestions} questions answered</p>
+          </div>
+          <div className="quiz-resume-actions">
+            <button type="button" className="button button-secondary" onClick={discardQuiz} disabled={submitting}>Discard</button>
+            <button type="button" className="button button-primary" onClick={resumeQuiz} disabled={submitting}>Resume quiz</button>
+          </div>
+        </section>
+      )}
       {decks.length === 0 ? (
         <section className="panel empty-feature-panel"><div className="empty-icon"><BookOpen size={24} /></div><h2>Create a deck first</h2><p>Add flashcards to a deck, then come back here to generate a quiz from your own study material.</p><Link className="button button-primary" to="/decks">Go to My Decks <ArrowRight size={16} /></Link></section>
       ) : (

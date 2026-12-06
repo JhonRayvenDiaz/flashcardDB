@@ -14,7 +14,7 @@ export default function DeckCard({ deck, onEdit, onDelete, accentIndex = 0 }) {
         <div className="deck-card-actions"><button onClick={() => onEdit(deck)} aria-label={`Edit ${deck.title}`}><Pencil size={15} /></button><button onClick={() => onDelete(deck)} aria-label={`Delete ${deck.title}`}><Trash2 size={15} /></button></div>
       </div>
       <div className="deck-card-body">
-        <div className="deck-card-title-row"><h3>{deck.title}</h3><ArrowUpRight size={16} className="muted-icon" /></div>
+        <div className="deck-card-title-row"><h3>{deck.title}</h3></div>
         <p className="deck-description">{deck.description || 'A collection of questions and answers for your next study session.'}</p>
         <div className="deck-card-meta"><span><BookOpen size={14} /> {deck.cardCount} {deck.cardCount === 1 ? 'card' : 'cards'}</span><strong>{percent}% studied</strong></div>
         <div className="deck-progress-track"><i style={{ width: `${percent}%` }} /></div>

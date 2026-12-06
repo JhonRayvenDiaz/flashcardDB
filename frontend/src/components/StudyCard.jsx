@@ -29,19 +29,19 @@ export default function StudyCard({ card, flipped, onFlip, marked }) {
           {/* Front: the question */}
           <div className="flip-face card p-6" aria-hidden={flipped}>
             <div className="m-auto w-full text-center">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wide ui-text-brand">
                 Question
               </p>
-              <p className="whitespace-pre-wrap break-words text-lg font-medium text-slate-800 sm:text-2xl">
+              <p className="whitespace-pre-wrap break-words text-lg font-medium ui-text-ink sm:text-2xl">
                 {card.question}
               </p>
             </div>
           </div>
 
           {/* Back: the answer */}
-          <div className="flip-face flip-back rounded-2xl bg-indigo-600 p-6 shadow-sm" aria-hidden={!flipped}>
+          <div className="flip-face flip-back rounded-2xl ui-bg-brand p-6 shadow-sm" aria-hidden={!flipped}>
             <div className="m-auto w-full text-center text-white">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-indigo-200">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wide ui-text-brand-light">
                 Answer
               </p>
               <p className="whitespace-pre-wrap break-words text-lg font-medium sm:text-2xl">

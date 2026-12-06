@@ -28,7 +28,8 @@ export const getDecks = async (req, res, next) => {
       filter.$or = [{ title: pattern }, { description: pattern }];
     }
     if (typeof category === 'string' && category && category !== 'all') {
-      filter.category = category;
+      // Case-insensitive, so "math" finds decks saved as "Math"
+      filter.category = new RegExp(`^${escapeRegex(category.trim())}$`, 'i');
     }
 
     const decks = await Deck.find(filter).sort({ createdAt: -1 });
@@ -64,8 +65,15 @@ export const getDecks = async (req, res, next) => {
 // GET /api/decks/categories  (the user's distinct categories)
 export const getCategories = async (req, res, next) => {
   try {
-    const categories = await Deck.distinct('category', { userId: req.user._id });
-    categories.sort((a, b) => a.localeCompare(b));
+    const raw = await Deck.distinct('category', { userId: req.user._id });
+    // "Math" and "math" are one category; the first spelling found is shown
+    const byKey = new Map();
+    for (const name of raw) {
+      const clean = String(name ?? '').trim();
+      const key = clean.toLowerCase();
+      if (clean && !byKey.has(key)) byKey.set(key, clean);
+    }
+    const categories = [...byKey.values()].sort((a, b) => a.localeCompare(b));
     res.json(categories);
   } catch (error) {
     next(error);
@@ -76,7 +84,9 @@ export const getCategories = async (req, res, next) => {
 export const getDeck = async (req, res, next) => {
   try {
     const deck = await findOwnedDeck(req.params.id, req.user._id, res);
-    res.json(deck);
+    // The real total, not the number of cards matching a search
+    const cardCount = await Flashcard.countDocuments({ deckId: deck._id });
+    res.json({ ...(typeof deck.toObject === 'function' ? deck.toObject() : deck), cardCount });
   } catch (error) {
     next(error);
   }

@@ -56,7 +56,7 @@ export default function CardFormModal({ deckId, card, onClose, onSaved }) {
   };
 
   return (
-    <Modal title={isEdit ? 'Edit flashcard' : 'Add flashcard'} onClose={onClose}>
+    <Modal title={isEdit ? 'Edit flashcard' : 'Add flashcard'} onClose={onClose} busy={saving}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <ErrorMessage message={error} />
         <SuccessMessage message={success} />
@@ -73,7 +73,7 @@ export default function CardFormModal({ deckId, card, onClose, onSaved }) {
             maxLength={500}
             autoFocus
           />
-          <p className="mt-1 text-right text-xs text-slate-400">{question.length}/500</p>
+          <p className="mt-1 text-right text-xs ui-text-subtle">{question.length}/500</p>
         </div>
         <div>
           <label className="label" htmlFor="cardAnswer">Answer</label>
@@ -86,7 +86,7 @@ export default function CardFormModal({ deckId, card, onClose, onSaved }) {
             onChange={(e) => setAnswer(e.target.value)}
             maxLength={1000}
           />
-          <p className="mt-1 text-right text-xs text-slate-400">{answer.length}/1000</p>
+          <p className="mt-1 text-right text-xs ui-text-subtle">{answer.length}/1000</p>
         </div>
         <div>
           <label className="label" htmlFor="cardDifficulty">Difficulty</label>
@@ -98,20 +98,20 @@ export default function CardFormModal({ deckId, card, onClose, onSaved }) {
           <p className="field-hint">This level helps organize your quiz practice.</p>
         </div>
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button type="button" className="btn-secondary" onClick={onClose} disabled={saving}>
+          <button type="button" className="button button-secondary" onClick={onClose} disabled={saving}>
             {isEdit ? 'Cancel' : 'Close'}
           </button>
           {!isEdit && (
             <button
               type="button"
-              className="btn-secondary"
+              className="button button-secondary"
               onClick={() => save(true)}
               disabled={saving}
             >
               Save &amp; add another
             </button>
           )}
-          <button type="submit" className="btn-primary" disabled={saving}>
+          <button type="submit" className="button button-primary" disabled={saving}>
             {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Save'}
           </button>
         </div>

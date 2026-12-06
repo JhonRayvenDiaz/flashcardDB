@@ -30,7 +30,7 @@ export default function DeckFormModal({ deck, categories, onClose, onSaved }) {
   };
 
   return (
-    <Modal title={isEdit ? 'Edit deck' : 'Create new deck'} onClose={onClose}>
+    <Modal title={isEdit ? 'Edit deck' : 'Create new deck'} onClose={onClose} busy={saving}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <ErrorMessage message={error} />
         <div>
@@ -76,10 +76,10 @@ export default function DeckFormModal({ deck, categories, onClose, onSaved }) {
           />
         </div>
         <div className="flex justify-end gap-3">
-          <button type="button" className="btn-secondary" onClick={onClose} disabled={saving}>
+          <button type="button" className="button button-secondary" onClick={onClose} disabled={saving}>
             Cancel
           </button>
-          <button type="submit" className="btn-primary" disabled={saving}>
+          <button type="submit" className="button button-primary" disabled={saving}>
             {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Create deck'}
           </button>
         </div>

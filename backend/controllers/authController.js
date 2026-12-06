@@ -2,6 +2,9 @@ import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import generateToken from '../utils/generateToken.js';
 
+// A real bcrypt hash of a random password. It is only used to keep login timing equal.
+const DUMMY_HASH = '$2b$10$xuBaTe.LNzv9xkKY/c1Puer9UDwGBdAyhrzhimNMx6TYHDfNlyRWi';
+
 // Shape of the user data we send back (never includes the password hash)
 const userResponse = (user, token) => ({
   _id: user._id,
@@ -38,7 +41,9 @@ export const login = async (req, res, next) => {
 
     // passwordHash is hidden by default, so we ask for it explicitly
     const user = await User.findOne({ email }).select('+passwordHash');
-    const passwordMatches = user && (await bcrypt.compare(password, user.passwordHash));
+    // Always run bcrypt, even for unknown emails, so the response time does not reveal which emails exist
+    const passwordMatches =
+      (await bcrypt.compare(password, user?.passwordHash || DUMMY_HASH)) && Boolean(user);
 
     if (!passwordMatches) {
       res.status(401);

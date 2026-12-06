@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import GuestRoute from './components/GuestRoute';
 import Layout from './components/Layout';
@@ -15,7 +16,32 @@ import Quiz from './pages/Quiz';
 import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
 
+const PAGE_TITLES = {
+  '/login': 'Log in',
+  '/register': 'Create account',
+  '/dashboard': 'Dashboard',
+  '/decks': 'My Decks',
+  '/study': 'Study',
+  '/quiz': 'Quiz & Practice',
+  '/statistics': 'Statistics',
+  '/profile': 'Profile',
+  '/settings': 'Settings',
+};
+
+// Shows the page name in the browser tab (for example "Dashboard · FlashLearn")
+const pageTitle = (path) => {
+  if (PAGE_TITLES[path]) return PAGE_TITLES[path];
+  if (/^\/decks\/[^/]+\/study$/.test(path)) return 'Study';
+  if (/^\/decks\/[^/]+$/.test(path)) return 'Deck';
+  return 'Page not found';
+};
+
 export default function App() {
+  const location = useLocation();
+  useEffect(() => {
+    document.title = `${pageTitle(location.pathname)} · FlashLearn`;
+  }, [location.pathname]);
+
   return (
     <Routes>
       <Route element={<GuestRoute />}>

@@ -6,6 +6,8 @@ import {
   completeQuiz,
   getQuizHistory,
   getQuizReview,
+  getActiveQuiz,
+  discardQuiz,
 } from '../controllers/quizController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validate.js';
@@ -14,6 +16,7 @@ const router = express.Router();
 router.use(protect);
 
 router.get('/history', getQuizHistory);
+router.get('/active', getActiveQuiz);
 router.post(
   '/start',
   [
@@ -36,5 +39,6 @@ router.post(
 );
 router.post('/:attemptId/complete', completeQuiz);
 router.get('/:attemptId/review', getQuizReview);
+router.delete('/:attemptId', discardQuiz);
 
 export default router;

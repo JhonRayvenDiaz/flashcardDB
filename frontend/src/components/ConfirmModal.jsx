@@ -3,12 +3,12 @@ import ErrorMessage from './ErrorMessage';
 
 export default function ConfirmModal({ title, message, confirmLabel = 'Delete', loading, error, onConfirm, onCancel }) {
   return (
-    <Modal title={title} onClose={onCancel}>
+    <Modal title={title} onClose={onCancel} busy={loading}>
       <div className="space-y-4">
         <ErrorMessage message={error} />
-        <p className="text-slate-600">{message}</p>
+        <p className="ui-text-soft">{message}</p>
         <div className="flex justify-end gap-3">
-          <button className="btn-secondary" onClick={onCancel} disabled={loading}>
+          <button className="button button-secondary" onClick={onCancel} disabled={loading}>
             Cancel
           </button>
           <button

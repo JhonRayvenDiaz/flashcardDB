@@ -12,6 +12,7 @@ export default function Decks() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [category, setCategory] = useState('all');
@@ -28,7 +29,7 @@ export default function Decks() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    setRefreshing(true);
     setError('');
     Promise.all([
       api.get('/decks', { params: { search: debouncedSearch, category } }),
@@ -41,7 +42,9 @@ export default function Decks() {
         if (category !== 'all' && !categoryResponse.data.includes(category)) setCategory('all');
       })
       .catch((err) => active && setError(getErrorMessage(err)))
-      .finally(() => active && setLoading(false));
+      .finally(() => {
+        if (active) { setLoading(false); setRefreshing(false); }
+      });
     return () => { active = false; };
   }, [debouncedSearch, category, reloadKey]);
 
@@ -92,7 +95,7 @@ export default function Decks() {
           {isFiltering ? <button className="button button-secondary" onClick={() => { setSearch(''); setCategory('all'); }}>Clear filters</button> : <button className="button button-primary" onClick={() => setFormModal({})}><Plus size={16} /> Create your first deck</button>}
         </section>
       ) : (
-        <div className="decks-grid">{decks.map((deck, index) => <DeckCard key={deck._id} deck={deck} accentIndex={index % 4} onEdit={(item) => setFormModal({ deck: item })} onDelete={(item) => { setDeleteError(''); setDeckToDelete(item); }} />)}</div>
+        <div className={`decks-grid${refreshing ? ' is-refreshing' : ''}`}>{decks.map((deck, index) => <DeckCard key={deck._id} deck={deck} accentIndex={index % 4} onEdit={(item) => setFormModal({ deck: item })} onDelete={(item) => { setDeleteError(''); setDeckToDelete(item); }} />)}</div>
       )}
 
       {formModal && <DeckFormModal deck={formModal.deck} categories={categories} onClose={() => setFormModal(null)} onSaved={handleSaved} />}

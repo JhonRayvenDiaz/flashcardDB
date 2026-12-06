@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { Menu, Search, ChevronDown } from 'lucide-react';
+import { Menu, ChevronDown } from 'lucide-react';
 import Sidebar from './Sidebar';
 import { useAuth } from '../context/AuthContext';
 
@@ -59,10 +59,6 @@ export default function Layout() {
             <strong>{currentTitle}</strong>
           </div>
           <div className="topbar-spacer" />
-          <div className="topbar-search">
-            <Search size={17} />
-            <span>Learn something new today</span>
-          </div>
           <div className="topbar-divider" />
           <div className="topbar-user">
             <div className="avatar avatar-small">{firstName.slice(0, 1).toUpperCase()}</div>
@@ -77,7 +73,7 @@ export default function Layout() {
         <main className="page-content">
           <Outlet />
         </main>
-        <footer className="app-footer">A little consistency goes a long way. <span>© 2026 FlashLearn</span></footer>
+        <footer className="app-footer"><span>© 2026 FlashLearn</span></footer>
       </div>
     </div>
   );
