@@ -25,3 +25,13 @@ if (/change.?me|your.?secret|example|password/i.test(process.env.JWT_SECRET)) {
   console.error('JWT_SECRET looks like a placeholder. Generate a random one (see backend/.env.example).');
   process.exit(1);
 }
+
+for (const origin of process.env.CLIENT_URL.split(',').map((item) => item.trim()).filter(Boolean)) {
+  try {
+    const url = new URL(origin);
+    if (!/^https?:$/.test(url.protocol) || url.pathname.replace(/\/+$/, '') !== '') throw new Error('bad');
+  } catch {
+    console.error(`CLIENT_URL has an invalid address: "${origin}". Use something like http://localhost:5173 (several addresses are separated by commas).`);
+    process.exit(1);
+  }
+}

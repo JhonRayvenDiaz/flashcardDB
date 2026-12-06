@@ -33,10 +33,11 @@ router.put(
 router.put(
   '/password',
   [
-    body('currentPassword').notEmpty().withMessage('Current password is required'),
+    body('currentPassword').isString().notEmpty().withMessage('Current password is required'),
     body('newPassword')
-      .isLength({ min: 8 })
-      .withMessage('New password must be at least 8 characters'),
+      .isString()
+      .isLength({ min: 8, max: 72 })
+      .withMessage('New password must be 8 to 72 characters'),
   ],
   validate,
   changePassword

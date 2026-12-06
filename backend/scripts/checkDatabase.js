@@ -16,6 +16,12 @@ for (const { name } of collections.sort((a, b) => a.name.localeCompare(b.name)))
   console.log(`  ${name.padEnd(18)} ${await db.collection(name).countDocuments()}`);
 }
 
+// Unfinished quizzes (only counted here; see npm run cleanup:quizzes to remove old ones)
+const attempts = db.collection('quizattempts');
+const unfinished = await attempts.countDocuments({ status: 'in_progress' });
+const unfinishedOld = await attempts.countDocuments({ status: 'in_progress', createdAt: { $lt: new Date(Date.now() - 24 * 60 * 60 * 1000) } });
+console.log(`\nUnfinished quizzes: ${unfinished} (${unfinishedOld} older than 1 day)`);
+
 // Records left behind by old automated tests (they are only COUNTED here, never deleted)
 const users = db.collection('users');
 const autotest = await users.countDocuments({ email: /^autotest-/ });

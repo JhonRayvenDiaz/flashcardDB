@@ -363,6 +363,99 @@ test('quiz practice: multiple choice and short answer attempts are saved per use
   assert.equal(shortComplete.data.score, 1);
 });
 
+test('quiz: forgiving short answers, unfinished attempts, and discarding', async () => {
+  const started = await call('POST', '/quizzes/start', {
+    token: s.tokenA,
+    body: { deckId: s.deckId, quizType: 'short_answer', difficulty: 'medium', questionCount: 2 },
+  });
+  assert.equal(started.status, 201);
+  const id = started.data.attemptId;
+
+  // The unfinished attempt is reported to its owner, without correct answers
+  const active = await call('GET', '/quizzes/active', { token: s.tokenA });
+  assert.equal(active.status, 200);
+  assert.equal(String(active.data.attemptId), String(id));
+  assert.equal(active.data.answeredCount, 0);
+  assert.equal(active.data.nextQuestionIndex, 0);
+  assert.equal(JSON.stringify(active.data).includes('expectedAnswer'), false);
+
+  // Another user sees nothing and cannot discard it
+  assert.equal((await call('GET', '/quizzes/active', { token: s.tokenB })).data, null);
+  assert.equal((await call('DELETE', `/quizzes/${id}`, { token: s.tokenB })).status, 404);
+
+  // Unfinished attempts get an expiry date, so abandoned ones clean themselves up
+  const saved = await QuizAttempt.findById(id);
+  assert.ok(saved.expiresAt, 'unfinished attempts get an expiry date');
+
+  // Messy but correct answers are accepted
+  const expected = saved.questions[0].expectedAnswer;
+  const messy = await call('POST', `/quizzes/${id}/answer`, {
+    token: s.tokenA,
+    body: { questionIndex: 0, answer: `  "${expected.toUpperCase()}."  ` },
+  });
+  assert.equal(messy.status, 200);
+  assert.equal(messy.data.isCorrect, true, 'case, spaces, quotes and a final period are ignored');
+
+  const active2 = await call('GET', '/quizzes/active', { token: s.tokenA });
+  assert.equal(active2.data.answeredCount, 1);
+  assert.equal(active2.data.nextQuestionIndex, 1);
+
+  // The owner can discard the unfinished attempt
+  assert.equal((await call('DELETE', `/quizzes/${id}`, { token: s.tokenA })).status, 200);
+  assert.equal((await call('GET', '/quizzes/active', { token: s.tokenA })).data, null);
+
+  // Completed quizzes can never be discarded
+  assert.equal((await call('DELETE', `/quizzes/${s.quizId}`, { token: s.tokenA })).status, 409);
+  assert.ok(await QuizAttempt.findById(s.quizId));
+});
+
+test('passwords: too long and wrong types are rejected before reaching the database', async () => {
+  const tooLong = await call('POST', '/auth/register', {
+    body: { fullName: 'Long Pass', email: `autotest-${stamp}-l@example.com`, password: 'x'.repeat(73) },
+  });
+  assert.equal(tooLong.status, 400);
+  assert.equal(tooLong.data.stack, undefined, 'client errors never include a stack trace');
+  const wrongType = await call('POST', '/auth/login', { body: { email: emailA, password: { nope: true } } });
+  assert.equal(wrongType.status, 400);
+});
+
+test('quiz expiry: an expired unfinished quiz cannot be resumed, answered or completed', async () => {
+  const started = await call('POST', '/quizzes/start', {
+    token: s.tokenA,
+    body: { deckId: s.deckId, quizType: 'short_answer', difficulty: 'medium', questionCount: 1 },
+  });
+  assert.equal(started.status, 201);
+  const id = started.data.attemptId;
+
+  // Pretend the time has run out. MongoDB may not have removed the record yet, so the API must refuse it.
+  await QuizAttempt.updateOne({ _id: id }, { expiresAt: new Date(Date.now() - 60 * 1000) });
+
+  const active = await call('GET', '/quizzes/active', { token: s.tokenA });
+  assert.equal(active.status, 200);
+  assert.equal(active.data, null, 'an expired quiz is not offered for resuming');
+
+  const answer = await call('POST', `/quizzes/${id}/answer`, {
+    token: s.tokenA,
+    body: { questionIndex: 0, answer: 'anything' },
+  });
+  assert.equal(answer.status, 410);
+  assert.match(answer.data.message, /expired/i);
+
+  const complete = await call('POST', `/quizzes/${id}/complete`, { token: s.tokenA });
+  assert.equal(complete.status, 410);
+  assert.match(complete.data.message, /expired/i);
+
+  // If MongoDB has not removed it yet, it must still be unanswered and unfinished
+  const saved = await QuizAttempt.findById(id);
+  if (saved) {
+    assert.equal(saved.status, 'in_progress');
+    assert.equal(saved.questions.filter((q) => q.answeredAt).length, 0, 'no answer was saved after expiry');
+  }
+
+  // The owner can still discard the expired attempt
+  assert.equal((await call('DELETE', `/quizzes/${id}`, { token: s.tokenA })).status, 200);
+});
+
 test('profile and password changes', async () => {
   const profile = await call('PUT', '/users/profile', {
     token: s.tokenA,

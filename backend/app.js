@@ -3,6 +3,7 @@ import './config/validateEnv.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import { buildCorsOptions } from './config/cors.js';
 import rateLimit from 'express-rate-limit';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 import { sanitizeInput } from './middleware/sanitizeInput.js';
@@ -23,12 +24,7 @@ if (isProduction) app.set('trust proxy', 1);
 
 // --- Security and global middleware ---
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL,
-    credentials: true,
-  })
-);
+app.use(cors(buildCorsOptions()));
 app.use(express.json({ limit: '10kb' })); // refuse huge request bodies
 app.use(sanitizeInput);
 

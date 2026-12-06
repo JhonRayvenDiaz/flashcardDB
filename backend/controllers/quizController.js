@@ -1,6 +1,8 @@
 import Deck from '../models/Deck.js';
 import Flashcard from '../models/Flashcard.js';
 import QuizAttempt from '../models/QuizAttempt.js';
+import { normalizeAnswer } from '../utils/normalizeAnswer.js';
+import { attemptExpiry, isAttemptExpired, EXPIRED_QUIZ_MESSAGE } from '../utils/quizExpiry.js';
 
 const shuffle = (items) => {
   const result = [...items];
@@ -10,13 +12,6 @@ const shuffle = (items) => {
   }
   return result;
 };
-
-const normalizeAnswer = (value) =>
-  String(value ?? '')
-    .normalize('NFKC')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .toLocaleLowerCase();
 
 const toReviewQuestion = (question, index) => ({
   questionIndex: index,
@@ -105,6 +100,7 @@ export const startQuiz = async (req, res, next) => {
       difficulty,
       questions,
       status: 'in_progress',
+      expiresAt: attemptExpiry(),
     });
 
     res.status(201).json({
@@ -135,6 +131,10 @@ export const submitQuizAnswer = async (req, res, next) => {
       res.status(404);
       throw new Error('Quiz attempt not found.');
     }
+    if (isAttemptExpired(attempt)) {
+      res.status(410);
+      throw new Error(EXPIRED_QUIZ_MESSAGE);
+    }
     if (attempt.status !== 'in_progress') {
       res.status(409);
       throw new Error('This quiz has already been completed.');
@@ -163,6 +163,7 @@ export const submitQuizAnswer = async (req, res, next) => {
     question.userAnswer = answer.trim();
     question.isCorrect = isCorrect;
     question.answeredAt = new Date();
+    attempt.expiresAt = attemptExpiry();
     await attempt.save();
 
     res.json({
@@ -186,6 +187,11 @@ export const completeQuiz = async (req, res, next) => {
       throw new Error('Quiz attempt not found.');
     }
 
+    if (isAttemptExpired(attempt)) {
+      res.status(410);
+      throw new Error(EXPIRED_QUIZ_MESSAGE);
+    }
+
     if (attempt.status === 'in_progress') {
       const answeredCount = attempt.questions.filter((question) => question.answeredAt).length;
       if (answeredCount !== attempt.questions.length) {
@@ -196,6 +202,7 @@ export const completeQuiz = async (req, res, next) => {
       attempt.score = score;
       attempt.scorePercentage = Math.round((score / attempt.questions.length) * 100);
       attempt.status = 'completed';
+      attempt.expiresAt = null; // finished quizzes are kept forever
       attempt.completedAt = new Date();
       await attempt.save();
     }
@@ -260,6 +267,65 @@ export const getQuizReview = async (req, res, next) => {
       completedAt: attempt.completedAt,
       questions: attempt.questions.map(toReviewQuestion),
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /api/quizzes/active  (the user's newest unfinished quiz, or null)
+export const getActiveQuiz = async (req, res, next) => {
+  try {
+    const attempt = await QuizAttempt.findOne({ userId: req.user._id, status: 'in_progress' })
+      .sort({ createdAt: -1 })
+      .populate('deckId', 'title category');
+
+    if (!attempt || isAttemptExpired(attempt)) return res.json(null);
+
+    const answeredCount = attempt.questions.filter((question) => question.answeredAt).length;
+    const nextIndex = attempt.questions.findIndex((question) => !question.answeredAt);
+
+    // Correct answers of unanswered questions are never sent
+    res.json({
+      attemptId: attempt._id,
+      deck: {
+        _id: attempt.deckId?._id || attempt.deckId,
+        title: attempt.deckId?.title || 'Deleted deck',
+        category: attempt.deckId?.category || 'General',
+      },
+      quizType: attempt.quizType,
+      difficulty: attempt.difficulty || 'medium',
+      totalQuestions: attempt.questions.length,
+      answeredCount,
+      nextQuestionIndex: nextIndex === -1 ? null : nextIndex,
+      startedAt: attempt.createdAt,
+      expiresAt: attempt.expiresAt,
+      questions: attempt.questions.map((question, questionIndex) => ({
+        questionIndex,
+        question: question.question,
+        options: question.options,
+        answered: Boolean(question.answeredAt),
+        isCorrect: question.answeredAt ? question.isCorrect : null,
+      })),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// DELETE /api/quizzes/:attemptId  (discard an UNFINISHED quiz; completed quizzes are never deleted here)
+export const discardQuiz = async (req, res, next) => {
+  try {
+    const attempt = await QuizAttempt.findOne({ _id: req.params.attemptId, userId: req.user._id });
+    if (!attempt) {
+      res.status(404);
+      throw new Error('Quiz attempt not found.');
+    }
+    if (attempt.status !== 'in_progress') {
+      res.status(409);
+      throw new Error('Completed quizzes are part of your history and cannot be discarded.');
+    }
+    await attempt.deleteOne();
+    res.json({ message: 'Unfinished quiz discarded.' });
   } catch (error) {
     next(error);
   }

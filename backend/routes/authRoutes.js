@@ -19,8 +19,9 @@ router.post(
       .isEmail()
       .withMessage('Please enter a valid email address'),
     body('password')
-      .isLength({ min: 8 })
-      .withMessage('Password must be at least 8 characters'),
+      .isString()
+      .isLength({ min: 8, max: 72 })
+      .withMessage('Password must be 8 to 72 characters'),
   ],
   validate,
   register
@@ -30,7 +31,7 @@ router.post(
   '/login',
   [
     body('email').trim().toLowerCase().isEmail().withMessage('Please enter a valid email address'),
-    body('password').notEmpty().withMessage('Password is required'),
+    body('password').isString().notEmpty().withMessage('Password is required'),
   ],
   validate,
   login

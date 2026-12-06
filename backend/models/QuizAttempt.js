@@ -52,11 +52,15 @@ const quizAttemptSchema = new mongoose.Schema(
       index: true,
     },
     completedAt: { type: Date, default: null },
+    // Only set while the quiz is unfinished. MongoDB removes the unfinished attempt after this time.
+    expiresAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
 
 quizAttemptSchema.index({ userId: 1, createdAt: -1 });
+// Automatic cleanup of abandoned quizzes. Completed quizzes and old records without expiresAt are never touched.
+quizAttemptSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0, partialFilterExpression: { status: 'in_progress' } });
 
 const QuizAttempt = mongoose.model('QuizAttempt', quizAttemptSchema);
 export default QuizAttempt;
