@@ -634,3 +634,13 @@ p, li { overflow-wrap: break-word; }
 /* label on the left, a small link or hint on the right (used on the login form) */
 .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
 .field-label-row .field-label { margin-bottom: 0; }
+
+/* ===== Phase 4: loading, modal and resume states ===== */
+/* Keeps the old results visible (dimmed) while a new search loads, so the list does not flash */
+.is-refreshing { opacity: .55; transition: opacity .15s ease; }
+/* Dark background behind dialogs (colour is set here, not with a Tailwind opacity class) */
+.modal-backdrop { background: rgba(22, 20, 36, .5); }
+.quiz-resume-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; border-color: var(--line-brand); }
+.quiz-resume-panel strong { color: var(--ink); font-size: 14px; }
+.quiz-resume-panel p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.quiz-resume-actions { display: flex; gap: 10px; flex-wrap: wrap; }

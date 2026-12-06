@@ -30,7 +30,7 @@ export default function DeckFormModal({ deck, categories, onClose, onSaved }) {
   };
 
   return (
-    <Modal title={isEdit ? 'Edit deck' : 'Create new deck'} onClose={onClose}>
+    <Modal title={isEdit ? 'Edit deck' : 'Create new deck'} onClose={onClose} busy={saving}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <ErrorMessage message={error} />
         <div>

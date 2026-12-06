@@ -3,7 +3,7 @@ import ErrorMessage from './ErrorMessage';
 
 export default function ConfirmModal({ title, message, confirmLabel = 'Delete', loading, error, onConfirm, onCancel }) {
   return (
-    <Modal title={title} onClose={onCancel}>
+    <Modal title={title} onClose={onCancel} busy={loading}>
       <div className="space-y-4">
         <ErrorMessage message={error} />
         <p className="ui-text-soft">{message}</p>

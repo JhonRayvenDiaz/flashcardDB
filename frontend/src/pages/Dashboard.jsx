@@ -80,22 +80,22 @@ export default function Dashboard() {
         <article className="stat-tile">
           <div className="stat-icon lavender"><Layers3 size={20} /></div>
           <div><span>Total decks</span><strong>{dashboard.totalDecks}</strong><small>Learning collections</small></div>
-          <ArrowUpRight className="stat-corner" size={17} />
+          
         </article>
         <article className="stat-tile">
           <div className="stat-icon blue"><BookOpen size={20} /></div>
           <div><span>Total flashcards</span><strong>{dashboard.totalCards}</strong><small>Questions to practice</small></div>
-          <ArrowUpRight className="stat-corner" size={17} />
+          
         </article>
         <article className="stat-tile">
           <div className="stat-icon green"><CheckCircle2 size={20} /></div>
           <div><span>Cards mastered</span><strong>{dashboard.known}</strong><small>Latest result: Know It</small></div>
-          <ArrowUpRight className="stat-corner" size={17} />
+          
         </article>
         <article className="stat-tile">
           <div className="stat-icon amber"><RotateCcw size={20} /></div>
           <div><span>Need to review</span><strong>{dashboard.needsReview}</strong><small>Cards to revisit</small></div>
-          <ArrowUpRight className="stat-corner" size={17} />
+          
         </article>
       </div>
 

@@ -56,7 +56,7 @@ export default function CardFormModal({ deckId, card, onClose, onSaved }) {
   };
 
   return (
-    <Modal title={isEdit ? 'Edit flashcard' : 'Add flashcard'} onClose={onClose}>
+    <Modal title={isEdit ? 'Edit flashcard' : 'Add flashcard'} onClose={onClose} busy={saving}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <ErrorMessage message={error} />
         <SuccessMessage message={success} />
