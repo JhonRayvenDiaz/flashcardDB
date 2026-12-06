@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tooltipProps, useChartColors } from '../theme.js';
 import { Link } from 'react-router-dom';
 import {
   PieChart,
@@ -21,7 +22,6 @@ import EmptyState from '../components/EmptyState';
 import StatCard from '../components/StatCard';
 import StudyHistory from '../components/StudyHistory';
 
-const COLORS = { known: '#7c5cfc', review: '#f4b95c', notStudied: '#dcd8e9' };
 
 // "2026-11-28" -> "Nov 28"
 const shortDate = (isoDay) => {
@@ -34,6 +34,7 @@ export default function Statistics() {
   const [quizHistory, setQuizHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const colors = useChartColors();
 
   useEffect(() => {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -50,9 +51,9 @@ export default function Statistics() {
   if (error) return <ErrorMessage message={error} />;
 
   const pieData = [
-    { name: 'Known', value: data.known, color: COLORS.known },
-    { name: 'Need review', value: data.needsReview, color: COLORS.review },
-    { name: 'Not studied', value: data.notStudied, color: COLORS.notStudied },
+    { name: 'Known', value: data.known, color: colors.known },
+    { name: 'Need review', value: data.needsReview, color: colors.review },
+    { name: 'Not studied', value: data.notStudied, color: colors.notStudied },
   ].filter((slice) => slice.value > 0);
 
   const activityData = data.activity.map((a) => ({
@@ -100,15 +101,15 @@ export default function Statistics() {
                         <Cell key={slice.name} fill={slice.color} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip {...tooltipProps(colors)} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
               <ul className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
                 {[
-                  ['Known', data.known, COLORS.known],
-                  ['Need review', data.needsReview, COLORS.review],
-                  ['Not studied', data.notStudied, COLORS.notStudied],
+                  ['Known', data.known, colors.known],
+                  ['Need review', data.needsReview, colors.review],
+                  ['Not studied', data.notStudied, colors.notStudied],
                 ].map(([name, value, color]) => (
                   <li key={name} className="flex items-center gap-2">
                     <span className="h-3 w-3 rounded-full" style={{ backgroundColor: color }} />
@@ -132,13 +133,13 @@ export default function Statistics() {
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={activityData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.grid} />
+                  <XAxis dataKey="label" tick={{ fill: colors.axis, fontSize: 12 }} interval="preserveStartEnd" />
+                  <YAxis allowDecimals={false} tick={{ fill: colors.axisSoft, fontSize: 12 }} />
+                  <Tooltip {...tooltipProps(colors)} />
                   <Legend />
-                  <Bar dataKey="Known" stackId="a" fill={COLORS.known} />
-                  <Bar dataKey="Need review" stackId="a" fill={COLORS.review} />
+                  <Bar dataKey="Known" stackId="a" fill={colors.known} />
+                  <Bar dataKey="Need review" stackId="a" fill={colors.review} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -165,7 +166,7 @@ export default function Statistics() {
                     <div className="min-w-0">
                       <Link
                         to={`/decks/${deck._id}`}
-                        className="block truncate font-medium ui-text-ink hover:text-indigo-600"
+                        className="block truncate font-medium ui-text-ink ui-hover-brand"
                       >
                         {deck.title}
                       </Link>

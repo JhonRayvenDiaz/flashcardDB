@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Palette, BellRing, Clock3, ShieldCheck, Check, Sun, Moon, Monitor, Save } from 'lucide-react';
+import { applyTheme } from '../theme.js';
 
 const STORAGE_KEY = 'flashlearn_preferences';
 const defaults = {
@@ -36,7 +37,16 @@ export default function Settings() {
   const update = (key, value) => {
     setPreferences((current) => ({ ...current, [key]: value }));
     setSaved(false);
-    if (key === 'theme') document.documentElement.dataset.theme = value;
+    if (key === 'theme') {
+      applyTheme(value);
+      // Save the theme right away, so it is still applied after a refresh (no need to press Save)
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...stored, theme: value }));
+      } catch {
+        // Storage is unavailable: the theme still applies for this visit
+      }
+    }
   };
 
   const save = (event) => {

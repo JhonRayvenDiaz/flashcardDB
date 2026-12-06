@@ -148,7 +148,7 @@ export default function Study() {
   const backLink = (
     <Link
       to={`/decks/${deckId}`}
-      className="inline-flex items-center gap-1 text-sm font-medium ui-text-muted hover:text-indigo-600"
+      className="inline-flex items-center gap-1 text-sm font-medium ui-text-muted ui-hover-brand"
     >
       <ArrowLeft size={16} /> Back to deck
     </Link>
@@ -206,7 +206,7 @@ export default function Study() {
               key={opt.label}
               onClick={() => startSession(opt.list)}
               disabled={opt.list.length === 0}
-              className="card flex w-full items-center justify-between gap-4 p-5 text-left transition hover:border-indigo-300 hover:shadow disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-200 disabled:hover:shadow-sm"
+              className="card flex w-full items-center justify-between gap-4 p-5 text-left transition ui-hover-border-brand hover:shadow disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-sm"
             >
               <div>
                 <p className="font-semibold ui-text-ink">{opt.label}</p>

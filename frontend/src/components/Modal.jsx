@@ -35,7 +35,7 @@ export default function Modal({ title, onClose, children, busy = false }) {
             onClick={onClose}
             disabled={busy}
             aria-label="Close"
-            className="modal-close shrink-0 ui-text-subtle hover:text-slate-700"
+            className="modal-close shrink-0 ui-text-subtle"
           >
             <X size={22} />
           </button>
