@@ -73,7 +73,7 @@ export default function Layout() {
         <main className="page-content">
           <Outlet />
         </main>
-        <footer className="app-footer">A little consistency goes a long way. <span>© 2026 FlashLearn</span></footer>
+        <footer className="app-footer"><span>© 2026 FlashLearn</span></footer>
       </div>
     </div>
   );

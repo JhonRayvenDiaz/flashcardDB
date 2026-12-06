@@ -70,12 +70,6 @@ export default function Sidebar({ open, onClose }) {
         </button>
       </nav>
 
-      <div className="sidebar-reminder">
-        <div className="reminder-icon"><Zap size={17} fill="currentColor" /></div>
-        <strong>Small steps, big progress.</strong>
-        <p>A few minutes of review today can make a difference tomorrow.</p>
-      </div>
-
       <div className="sidebar-profile">
         <div className="avatar">{firstName.slice(0, 1).toUpperCase()}</div>
         <div className="sidebar-profile-copy">

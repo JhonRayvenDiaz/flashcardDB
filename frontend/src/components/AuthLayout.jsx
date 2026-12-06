@@ -30,10 +30,6 @@ export default function AuthLayout({ title, subtitle, children, mode = 'login' }
             <span><ChartNoAxesCombined size={15} /> Your progress</span>
           </div>
         </div>
-        <div className="auth-encouragement">
-          <strong>Every card is a step forward.</strong>
-          <span>Keep showing up for yourself.</span>
-        </div>
       </section>
 
       <section className="auth-form-side">

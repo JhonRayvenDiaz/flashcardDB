@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { UserRound, Mail, ShieldCheck, LockKeyhole, Save, Sparkles } from 'lucide-react';
+import { UserRound, Mail, ShieldCheck, LockKeyhole, Save } from 'lucide-react';
 import api, { getErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ErrorMessage from '../components/ErrorMessage';
@@ -74,7 +74,6 @@ export default function Profile() {
           <button className="button button-primary" type="submit" disabled={savingPassword}>{savingPassword ? 'Updating...' : 'Update password'} <ShieldCheck size={15} /></button>
         </form>
       </div>
-      <div className="profile-note"><Sparkles size={17} /><span>Every card is a step forward. Keep showing up for yourself.</span></div>
     </div>
   );
 }
