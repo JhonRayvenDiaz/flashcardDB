@@ -1,9 +1,9 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
   Zap, LayoutDashboard, Layers3, BookOpenCheck, ClipboardList,
-  ChartNoAxesCombined, UserRound, Settings2, LogOut, X,
+  ChartNoAxesCombined, LogOut, X,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { accountLinks, useLogout } from './accountNav';
 
 const workspaceLinks = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -13,21 +13,13 @@ const workspaceLinks = [
   { to: '/statistics', label: 'My Progress', icon: ChartNoAxesCombined },
 ];
 
-const accountLinks = [
-  { to: '/profile', label: 'My Profile', icon: UserRound },
-  { to: '/settings', label: 'Settings', icon: Settings2 },
-];
-
 export default function Sidebar({ open, onClose }) {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const firstName = user?.fullName?.split(' ')[0] || 'Student';
+  const logoutUser = useLogout();
 
   const linkClass = ({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`;
 
   const handleLogout = () => {
-    logout();
-    navigate('/login', { replace: true });
+    logoutUser();
     onClose?.();
   };
 
@@ -69,14 +61,6 @@ export default function Sidebar({ open, onClose }) {
           <span>Logout</span>
         </button>
       </nav>
-
-      <div className="sidebar-profile">
-        <div className="avatar">{firstName.slice(0, 1).toUpperCase()}</div>
-        <div className="sidebar-profile-copy">
-          <strong>{user?.fullName || 'Student'}</strong>
-          <span>{user?.email || 'FlashLearn member'}</span>
-        </div>
-      </div>
     </aside>
   );
 }

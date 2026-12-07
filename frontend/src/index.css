@@ -650,3 +650,19 @@ p, li { overflow-wrap: break-word; }
 .ui-hover-border-brand:hover { border-color: var(--line-brand); }
 .modal-close:hover { color: var(--ink-soft); }
 .ui-hover-border-brand:disabled:hover { border-color: var(--border); }
+
+/* ===== Top-right account menu ===== */
+.account-menu { position: relative; }
+.account-menu-trigger { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; padding: 6px 8px; margin: -6px -8px; border-radius: 12px; cursor: pointer; transition: background .15s ease; }
+.account-menu-trigger:hover, .account-menu-trigger.is-open { background: var(--brand-pale); }
+.account-menu-trigger:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.account-menu-chevron { color: var(--muted); flex: 0 0 auto; transition: transform .18s ease; }
+.account-menu-trigger.is-open .account-menu-chevron { transform: rotate(180deg); }
+.account-menu-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 60; width: min(240px, calc(100vw - 24px)); padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); transform-origin: top right; animation: account-menu-in .16s ease-out; }
+@keyframes account-menu-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.account-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 11px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-soft); font: inherit; font-size: 13px; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.account-menu-item:hover, .account-menu-item:focus-visible { background: var(--brand-pale); color: var(--brand); outline: none; }
+.account-menu-item.active { color: var(--brand); }
+.account-menu-logout { color: #c2475a; }
+.account-menu-separator { height: 1px; margin: 6px 4px; background: var(--border); }
+@media (prefers-reduced-motion: reduce) { .account-menu-panel { animation: none; } .account-menu-chevron { transition: none; } }
