@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { Menu, ChevronDown } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import Sidebar from './Sidebar';
+import AccountMenu from './AccountMenu';
 import { useAuth } from '../context/AuthContext';
 
 const pageTitles = {
@@ -60,14 +61,7 @@ export default function Layout() {
           </div>
           <div className="topbar-spacer" />
           <div className="topbar-divider" />
-          <div className="topbar-user">
-            <div className="avatar avatar-small">{firstName.slice(0, 1).toUpperCase()}</div>
-            <div className="topbar-user-copy">
-              <strong>{user?.fullName || 'Student'}</strong>
-              <span>Student account</span>
-            </div>
-            <ChevronDown size={16} className="muted-icon" />
-          </div>
+          <AccountMenu name={user?.fullName || 'Student'} initial={firstName.slice(0, 1).toUpperCase()} />
         </header>
 
         <main className="page-content">
