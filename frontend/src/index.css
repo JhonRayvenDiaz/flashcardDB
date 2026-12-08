@@ -65,8 +65,6 @@ input, textarea, select { color: var(--ink); }
 .sidebar-link.active { background: var(--brand-soft); color: var(--brand); }
 .sidebar-link.active svg { color: var(--brand); }
 .nav-new-dot { width: 6px; height: 6px; margin-left: auto; background: var(--brand); border-radius: 50%; }
-.account-label { margin-top: 35px; }
-.sidebar-logout { margin-top: 1px; }
 .sidebar-reminder { margin: auto 3px 18px; background: var(--brand-soft); border-radius: 13px; padding: 16px 15px; color: #4f418b; }
 .sidebar-reminder .reminder-icon { width: 29px; height: 29px; display: flex; align-items: center; justify-content: center; background: rgba(124,92,252,.12); border-radius: 9px; color: var(--brand); margin-bottom: 12px; }
 .sidebar-reminder strong { display: block; font-size: 12px; line-height: 1.4; }
@@ -550,7 +548,7 @@ p, li { overflow-wrap: break-word; }
 }
 
 /* Short screens (landscape phones, small laptops): keep the sidebar usable and the study card visible */
-@media (max-height: 700px) { .sidebar-reminder { display: none; } .sidebar-brand-row { padding-bottom: 20px; } .account-label { margin-top: 22px; } }
+@media (max-height: 700px) { .sidebar-reminder { display: none; } .sidebar-brand-row { padding-bottom: 20px; } }
 @media (max-height: 520px) and (orientation: landscape) {
   .topbar { position: static; min-height: 54px; }
   .flip-scene { height: 15rem !important; }
