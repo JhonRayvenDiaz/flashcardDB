@@ -1,9 +1,8 @@
 import { NavLink } from 'react-router-dom';
 import {
   Zap, LayoutDashboard, Layers3, BookOpenCheck, ClipboardList,
-  ChartNoAxesCombined, LogOut, X,
+  ChartNoAxesCombined, X,
 } from 'lucide-react';
-import { accountLinks, useLogout } from './accountNav';
 
 const workspaceLinks = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -14,14 +13,7 @@ const workspaceLinks = [
 ];
 
 export default function Sidebar({ open, onClose }) {
-  const logoutUser = useLogout();
-
   const linkClass = ({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`;
-
-  const handleLogout = () => {
-    logoutUser();
-    onClose?.();
-  };
 
   return (
     <aside className={`sidebar${open ? ' sidebar-open' : ''}`}>
@@ -46,20 +38,6 @@ export default function Sidebar({ open, onClose }) {
             {label === 'Quiz & Practice' && <span className="nav-new-dot" aria-label="New feature" />}
           </NavLink>
         ))}
-      </nav>
-
-      <div className="sidebar-section-label account-label">ACCOUNT</div>
-      <nav className="sidebar-nav" aria-label="Account navigation">
-        {accountLinks.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} onClick={onClose} className={linkClass}>
-            <Icon size={19} strokeWidth={1.9} />
-            <span>{label}</span>
-          </NavLink>
-        ))}
-        <button className="sidebar-link sidebar-logout" onClick={handleLogout}>
-          <LogOut size={19} strokeWidth={1.9} />
-          <span>Logout</span>
-        </button>
       </nav>
     </aside>
   );
